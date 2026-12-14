@@ -25,3 +25,37 @@ Vercel يثبت الاعتماديات من `package.json`، ويبني الوا
 - الحد الأقصى في الواجهة وفي رمز الرفع: 512 MiB لكل ملف.
 - رابط الملف عام لأي شخص يعرفه، لأن المتجر Public.
 - مسار إصدار رموز الرفع مفتوح للزوار؛ راقب استهلاك التخزين والنقل، وأضف تسجيل دخول/حدود استخدام إذا أردت منع إساءة الاستخدام.
+
+## API للمحتوى وروابط قصيرة
+
+`POST /api/raw` يستقبل المحتوى الخام في جسم الطلب، يرفعه إلى Blob، ثم يعيد رابطًا قصيرًا من 6 أحرف (`rawUrl`). الحد الأقصى 4 MiB، وأنواع المحتوى المقبولة: `text/plain` و`application/json` و`application/octet-stream`.
+
+مثال نصّي:
+
+```bash
+curl -X POST https://YOUR_DOMAIN/api/raw \
+  -H 'Content-Type: text/plain' \
+  --data-binary 'محتوى تجريبي' \
+  -H 'Accept: application/json'
+```
+
+مثال JSON:
+
+```bash
+curl -X POST https://YOUR_DOMAIN/api/raw \
+  -H 'Content-Type: application/json' \
+  --data-binary '{"message":"hello"}'
+```
+
+الاستجابة:
+
+```json
+{
+  "id": "aBcDeF",
+  "rawUrl": "https://YOUR_DOMAIN/r/aBcDeF",
+  "contentType": "text/plain",
+  "size": 24
+}
+```
+
+`GET /r/:code` يعيد توجيه الطلب إلى الملف العام في Vercel Blob. هذا المسار مخصص للمحتوى العام، ولا يضيف مصادقة أو تحديد معدل للطلبات؛ راقب الاستهلاك قبل نشره على نطاق واسع.
