@@ -27,7 +27,11 @@ function getRawBaseUrl() {
     process.env.VERCEL_PROJECT_PRODUCTION_URL || process.env.VERCEL_URL;
 
   if (hostname) {
-    return new URL(hostname.startsWith('http') ? hostname : `https://${hostname}`).origin;
+    const url = new URL(hostname.startsWith('http') ? hostname : `https://${hostname}`);
+    if (url.hostname === 'localhost' || url.hostname === '127.0.0.1') {
+      url.protocol = 'http:';
+    }
+    return url.origin;
   }
 
   return 'http://localhost:3000';
