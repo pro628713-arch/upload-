@@ -47,6 +47,22 @@ async function readRequestBody(req) {
     chunks.push(chunk);
   }
 
+  if (size === 0 && req.body !== undefined && req.body !== null) {
+    const parsedBody = Buffer.isBuffer(req.body)
+      ? req.body
+      : req.body instanceof Uint8Array
+        ? Buffer.from(req.body)
+        : typeof req.body === 'string'
+          ? Buffer.from(req.body)
+          : Buffer.from(JSON.stringify(req.body));
+    if (parsedBody.length > MAX_BYTES) {
+      const error = new Error('Content exceeds the 4 MiB limit');
+      error.statusCode = 413;
+      throw error;
+    }
+    return parsedBody;
+  }
+
   return Buffer.concat(chunks);
 }
 
