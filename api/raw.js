@@ -24,13 +24,13 @@ function createCode() {
 
 function getRawBaseUrl() {
   const hostname =
-    process.env.VERCEL_URL || process.env.VERCEL_PROJECT_PRODUCTION_URL;
+    process.env.VERCEL_PROJECT_PRODUCTION_URL || process.env.VERCEL_URL;
 
   if (hostname) {
-    return hostname.startsWith('http') ? hostname : `https://${hostname}`;
+    return new URL(hostname.startsWith('http') ? hostname : `https://${hostname}`).origin;
   }
 
-  return 'http://localhost:5173';
+  return 'http://localhost:3000';
 }
 
 async function readRequestBody(req) {
